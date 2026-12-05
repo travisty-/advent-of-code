@@ -23,8 +23,16 @@ pub fn part_one(input: String) -> Result(Int, Nil) {
   |> Ok
 }
 
-pub fn part_two(_input: String) -> Result(Int, Nil) {
-  Error(Nil)
+pub fn part_two(input: String) -> Result(Int, Nil) {
+  parse_input(input)
+  |> list.group(function.identity)
+  |> dict.values
+  |> list.sort(fn(a, b) { int.compare(list.length(a), list.length(b)) })
+  |> list.take(3)
+  |> list.map(list.first)
+  |> result.values
+  |> list.fold(1, int.multiply)
+  |> Ok
 }
 
 fn parse_input(input: String) -> List(Int) {
