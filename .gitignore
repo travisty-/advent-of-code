@@ -1,0 +1,10 @@
+# Devenv files
+.devenv*
+.direnv*
+.pre-commit-config.yaml
+devenv.local.nix
+devenv.local.yaml
+
+# Puzzle inputs and text
+/src/*/data/inputs/
+/src/*/data/puzzles/
