@@ -8,5 +8,5 @@ pub fn part_one_test() -> Nil {
 
 pub fn part_two_test() -> Nil {
   let input = aoc.example("01")
-  assert day_01.part_two(input) == Error(Nil)
+  assert day_01.part_two(input) == Ok(193_050)
 }
