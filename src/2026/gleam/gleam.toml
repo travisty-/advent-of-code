@@ -1,0 +1,9 @@
+name = "aoc_2026"
+version = "1.0.0"
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+aoc = { path = "../../../tools/libraries/gleam" }
+
+[dev_dependencies]
+unitest = ">= 1.6.1 and < 2.0.0"
