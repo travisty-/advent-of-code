@@ -1,0 +1,12 @@
+import aoc
+import day_{{ day }}
+
+pub fn part_one_test() -> Nil {
+  let input = aoc.example("{{ day }}")
+  assert day_{{ day }}.part_one(input) == Error(Nil)
+}
+
+pub fn part_two_test() -> Nil {
+  let input = aoc.example("{{ day }}")
+  assert day_{{ day }}.part_two(input) == Error(Nil)
+}
