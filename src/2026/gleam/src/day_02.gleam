@@ -3,6 +3,7 @@ import aoc/parse
 import gleam/dict
 import gleam/int
 import gleam/list
+import gleam/order
 import gleam/pair
 
 pub fn main() -> Nil {
@@ -16,8 +17,12 @@ pub fn part_one(input: String) -> Result(Int, Nil) {
   |> Ok
 }
 
-pub fn part_two(_input: String) -> Result(Int, Nil) {
-  Error(Nil)
+pub fn part_two(input: String) -> Result(Int, Nil) {
+  parse.chars(input)
+  |> list.sort(by_max_distance)
+  |> list.fold(#("r", 0), travel)
+  |> pair.second
+  |> Ok
 }
 
 fn travel(acc: #(String, Int), next: String) -> #(String, Int) {
@@ -44,4 +49,20 @@ fn travel(acc: #(String, Int), next: String) -> #(String, Int) {
   }
 
   #(next, total + distance)
+}
+
+fn by_max_distance(a: String, b: String) -> order.Order {
+  let scores =
+    dict.from_list([
+      #("r", 6),
+      #("v", 5),
+      #("b", 4),
+      #("g", 3),
+      #("y", 2),
+      #("o", 1),
+    ])
+
+  let assert Ok(left) = dict.get(scores, a)
+  let assert Ok(right) = dict.get(scores, b)
+  int.compare(right, left)
 }
