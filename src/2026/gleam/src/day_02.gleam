@@ -1,10 +1,10 @@
 import aoc
 import aoc/parse
-import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/order
-import gleam/pair
+
+const start = 0
 
 pub fn main() -> Nil {
   aoc.run("02", part_one, part_two)
@@ -12,57 +12,45 @@ pub fn main() -> Nil {
 
 pub fn part_one(input: String) -> Result(Int, Nil) {
   parse.chars(input)
-  |> list.fold(#("r", 0), travel)
-  |> pair.second
+  |> list.map(position)
+  |> total_distance
   |> Ok
 }
 
 pub fn part_two(input: String) -> Result(Int, Nil) {
   parse.chars(input)
-  |> list.sort(by_max_distance)
-  |> list.fold(#("r", 0), travel)
-  |> pair.second
+  |> list.map(position)
+  |> list.sort(max_distance)
+  |> total_distance
   |> Ok
 }
 
-fn travel(acc: #(String, Int), next: String) -> #(String, Int) {
-  let scores =
-    dict.from_list([
-      #("r", 0),
-      #("o", 1),
-      #("y", 2),
-      #("g", 3),
-      #("b", 4),
-      #("v", 5),
-    ])
-
-  let size = dict.size(scores)
-
-  let #(cur, total) = acc
-  let assert Ok(cur_idx) = dict.get(scores, cur)
-  let assert Ok(next_idx) = dict.get(scores, next)
-  let assert Ok(offset) = int.modulo(next_idx - cur_idx, size)
-
-  let distance = case offset {
-    0 -> size
-    n -> n
+fn position(color: String) -> Int {
+  case color {
+    "r" -> 0
+    "o" -> 1
+    "y" -> 2
+    "g" -> 3
+    "b" -> 4
+    "v" -> 5
+    _ -> panic
   }
-
-  #(next, total + distance)
 }
 
-fn by_max_distance(a: String, b: String) -> order.Order {
-  let scores =
-    dict.from_list([
-      #("r", 6),
-      #("v", 5),
-      #("b", 4),
-      #("g", 3),
-      #("y", 2),
-      #("o", 1),
-    ])
+fn total_distance(positions: List(Int)) -> Int {
+  [start, ..positions]
+  |> list.window_by_2
+  |> list.map(fn(step) { distance(step.0, step.1) })
+  |> int.sum
+}
 
-  let assert Ok(left) = dict.get(scores, a)
-  let assert Ok(right) = dict.get(scores, b)
-  int.compare(right, left)
+fn max_distance(a: Int, b: Int) -> order.Order {
+  int.compare(distance(start, b), distance(start, a))
+}
+
+fn distance(current: Int, next: Int) -> Int {
+  case next > current {
+    True -> next - current
+    False -> next - current + 6
+  }
 }
