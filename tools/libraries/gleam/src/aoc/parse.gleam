@@ -17,3 +17,7 @@ pub fn strings(input: String) -> List(String) {
 pub fn ints(input: String) -> List(Int) {
   input |> strings |> list.filter_map(int.parse)
 }
+
+pub fn grid(input: String) -> List(List(String)) {
+  input |> strings |> list.map(chars)
+}
