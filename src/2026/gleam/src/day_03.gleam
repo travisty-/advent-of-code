@@ -17,8 +17,12 @@ pub fn part_one(input: String) -> Result(Int, Nil) {
   |> Ok
 }
 
-pub fn part_two(_input: String) -> Result(Int, Nil) {
-  Error(Nil)
+pub fn part_two(input: String) -> Result(Int, Nil) {
+  input
+  |> parse.grid
+  |> to_coordinates
+  |> count_rotated_squares
+  |> Ok
 }
 
 fn to_coordinates(grid: List(List(String))) -> List(#(Int, Int)) {
@@ -63,4 +67,35 @@ fn count_squares(coordinates: List(#(Int, Int))) -> Int {
     })
   })
   |> int.sum
+}
+
+fn count_rotated_squares(coordinates: List(#(Int, Int))) -> Int {
+  coordinates
+  |> list.combination_pairs
+  |> list.map(fn(pair) { into_square(pair, coordinates) })
+  |> list.filter(fn(square) { !list.is_empty(square) })
+  |> list.unique
+  |> list.length
+}
+
+fn into_square(
+  pair: #(#(Int, Int), #(Int, Int)),
+  coordinates: List(#(Int, Int)),
+) -> List(#(Int, Int)) {
+  let distance = #(pair.1.0 - pair.0.0, pair.1.1 - pair.0.1)
+
+  let corners =
+    [
+      pair.0,
+      pair.1,
+      #(pair.0.0 + distance.1, pair.0.1 - distance.0),
+      #(pair.1.0 + distance.1, pair.1.1 - distance.0),
+    ]
+    |> list.sort(fn(a, b) { int.compare(b.0, a.0) })
+    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+
+  case list.all(corners, fn(corner) { list.contains(coordinates, corner) }) {
+    True -> corners
+    False -> []
+  }
 }
