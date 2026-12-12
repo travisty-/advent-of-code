@@ -2,8 +2,12 @@ import aoc
 import aoc/parse
 import gleam/int
 import gleam/list
-import gleam/pair
 import gleam/result
+import gleam/set.{type Set}
+
+type Coordinate {
+  Coordinate(x: Int, y: Int)
+}
 
 pub fn main() -> Nil {
   aoc.run("03", part_one, part_two)
@@ -25,11 +29,11 @@ pub fn part_two(input: String) -> Result(Int, Nil) {
   |> Ok
 }
 
-fn to_coordinates(grid: List(List(String))) -> List(#(Int, Int)) {
-  list.index_map(grid, fn(line, row) {
-    list.index_map(line, fn(char, col) {
+fn to_coordinates(grid: List(List(String))) -> List(Coordinate) {
+  list.index_map(grid, fn(line, y) {
+    list.index_map(line, fn(char, x) {
       case char {
-        "#" -> Ok(#(row, col))
+        "#" -> Ok(Coordinate(x, y))
         _ -> Error(Nil)
       }
     })
@@ -38,64 +42,65 @@ fn to_coordinates(grid: List(List(String))) -> List(#(Int, Int)) {
   |> result.values
 }
 
-fn count_squares(coordinates: List(#(Int, Int))) -> Int {
-  let assert Ok(row_max) =
+fn count_squares(coordinates: List(Coordinate)) -> Int {
+  let assert Ok(max_x) =
     coordinates
-    |> list.map(pair.first)
+    |> list.map(fn(coordinate) { coordinate.x })
     |> list.max(int.compare)
 
-  let assert Ok(col_max) =
+  let assert Ok(max_y) =
     coordinates
-    |> list.map(pair.second)
+    |> list.map(fn(coordinate) { coordinate.y })
     |> list.max(int.compare)
+
+  let lookup = set.from_list(coordinates)
 
   list.map(coordinates, fn(coordinate) {
-    let #(row, col) = coordinate
+    let Coordinate(x, y) = coordinate
 
-    let bounds = int.min(row_max - row, col_max - col) + 1
+    let bounds = int.min(max_x - x, max_y - y) + 1
 
     int.range(1, bounds, [], list.prepend)
     |> list.count(fn(n) {
       let corners = [
-        #(row, col),
-        #(row, col + n),
-        #(row + n, col),
-        #(row + n, col + n),
+        Coordinate(x, y),
+        Coordinate(x, y + n),
+        Coordinate(x + n, y),
+        Coordinate(x + n, y + n),
       ]
 
-      list.all(corners, fn(corner) { list.contains(coordinates, corner) })
+      list.all(corners, fn(corner) { set.contains(lookup, corner) })
     })
   })
   |> int.sum
 }
 
-fn count_rotated_squares(coordinates: List(#(Int, Int))) -> Int {
+fn count_rotated_squares(coordinates: List(Coordinate)) -> Int {
+  let lookup = set.from_list(coordinates)
+
   coordinates
   |> list.combination_pairs
-  |> list.map(fn(pair) { into_square(pair, coordinates) })
-  |> list.filter(fn(square) { !list.is_empty(square) })
-  |> list.unique
-  |> list.length
+  |> list.filter_map(fn(edge) { into_square(edge, lookup) })
+  |> set.from_list
+  |> set.size
 }
 
 fn into_square(
-  pair: #(#(Int, Int), #(Int, Int)),
-  coordinates: List(#(Int, Int)),
-) -> List(#(Int, Int)) {
-  let distance = #(pair.1.0 - pair.0.0, pair.1.1 - pair.0.1)
+  edge: #(Coordinate, Coordinate),
+  lookup: Set(Coordinate),
+) -> Result(Set(Coordinate), Nil) {
+  let #(a, b) = edge
+  let offset = Coordinate(b.x - a.x, b.y - a.y)
 
-  let corners =
-    [
-      pair.0,
-      pair.1,
-      #(pair.0.0 + distance.1, pair.0.1 - distance.0),
-      #(pair.1.0 + distance.1, pair.1.1 - distance.0),
-    ]
-    |> list.sort(fn(a, b) { int.compare(b.0, a.0) })
-    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
+  let corners = [
+    a,
+    b,
+    Coordinate(a.x + offset.y, a.y - offset.x),
+    Coordinate(b.x + offset.y, b.y - offset.x),
+  ]
 
-  case list.all(corners, fn(corner) { list.contains(coordinates, corner) }) {
-    True -> corners
-    False -> []
+  case list.all(corners, fn(corner) { set.contains(lookup, corner) }) {
+    True -> Ok(set.from_list(corners))
+    False -> Error(Nil)
   }
 }
