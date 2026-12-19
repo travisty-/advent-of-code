@@ -16,8 +16,12 @@ pub fn part_one(input: String) -> Result(Int, Nil) {
   |> Ok
 }
 
-pub fn part_two(_input: String) -> Result(Int, Nil) {
-  Error(Nil)
+pub fn part_two(input: String) -> Result(Int, Nil) {
+  input
+  |> parse.grid
+  |> list.flatten
+  |> min_instructions
+  |> Ok
 }
 
 fn min_instructions(colors: List(String)) -> Int {
