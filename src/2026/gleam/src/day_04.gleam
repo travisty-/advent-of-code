@@ -31,25 +31,29 @@ fn min_instructions(colors: List(String)) -> Int {
 fn min_instructions_loop(colors: List(String), width: Int) -> Int {
   let chunks = list.sized_chunk(colors, width)
 
-  case is_printable(chunks) {
+  case all_consistent(chunks) {
     True -> width
     False -> min_instructions_loop(colors, width + 1)
   }
 }
 
-fn is_printable(chunks: List(List(String))) -> Bool {
+fn all_consistent(chunks: List(List(String))) -> Bool {
   let firsts = list.filter_map(chunks, list.first)
   let rests = list.filter_map(chunks, list.rest)
 
-  use <- bool.guard(when: rests == [], return: True)
+  use <- bool.guard(when: firsts == [], return: True)
 
+  is_consistent(firsts) && all_consistent(rests)
+}
+
+fn is_consistent(colors: List(String)) -> Bool {
   let colors =
-    firsts
-    |> list.filter(fn(color) { color != "?" })
+    colors
     |> list.unique
+    |> list.filter(fn(color) { color != "?" })
 
   case colors {
-    [] | [_] -> is_printable(rests)
+    [] | [_] -> True
     _ -> False
   }
 }
